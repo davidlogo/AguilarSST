@@ -60,9 +60,10 @@ export async function saveJob(
     id: formData.get("id") as string,
     title: formData.get("title") as string,
     description: formData.get("description") as string,
-    risk_level: formData.get("risk_level") as string,
+    risk_level: parseInt(formData.get("risk_level") as string, 10) || 1,
     functions_manual_url: formData.get("functions_manual_url") as string,
     induction_material_url: formData.get("induction_material_url") as string,
+    status: formData.get("status") as string || "active",
   };
 
   const validatedFields = jobSchema.safeParse(rawData);
@@ -87,6 +88,7 @@ export async function saveJob(
     risk_level: data.risk_level,
     functions_manual_url: cleanUrl(data.functions_manual_url),
     induction_material_url: cleanUrl(data.induction_material_url),
+    status: data.status,
   };
 
   if (isEditing) {

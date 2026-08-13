@@ -71,7 +71,8 @@ Proyecto en fase de Planeación.
 
 ## Módulo Empleados
 
-- [ ] CRUD Empleados
+- [x] Selección autocompletable de cargo en registro de empleados
+- [ ] CRUD Empleados completo
 
 ...
 
@@ -79,13 +80,13 @@ Proyecto en fase de Planeación.
 
 # En progreso
 
-- Desarrollo funcional: Sub-módulo Cargos (Configuración)
+- Ninguno
 
 ---
 
 # Pausado
 
-- Desarrollo funcional: Módulo de Empleados (Fase 4)
+- Ninguno
 
 ---
 
@@ -94,3 +95,5 @@ Proyecto en fase de Planeación.
 - Fase 1: Fundación (Infraestructura, Autenticación y UI Base)
 - Fase 2: Modelo de Datos (Migraciones y RLS)
 - Fase 3: Módulo Empresa (Configuración, Formularios y Acciones)
+- Integración de cargos autocompletables en el registro/edición de empleados
+- Módulo Calendario de Actividades (Vistas Anual, Mensual, Semanal, Asignación por Empleados/Etiquetas, Notificaciones por Correo y Asistencia)

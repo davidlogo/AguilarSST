@@ -4,7 +4,7 @@
 
 **Versión del documento:** 1.0
 
-**Última actualización:** 2026-07-09
+**Última actualización:** 2026-08-13
 
 ---
 

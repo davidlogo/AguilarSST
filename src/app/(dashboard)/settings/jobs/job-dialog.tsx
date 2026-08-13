@@ -114,7 +114,7 @@ export default function JobDialog({ isOpen, onClose, jobToEdit }: JobDialogProps
               <select
                 id="risk_level"
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                {...register("risk_level")}
+                {...register("risk_level", { valueAsNumber: true })}
               >
                 <option value="1">Riesgo I (Bajo)</option>
                 <option value="2">Riesgo II</option>

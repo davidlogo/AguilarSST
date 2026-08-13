@@ -15,6 +15,8 @@ interface EmployeesListProps {
     eps: { id: string; name: string }[];
     arl: { id: string; name: string }[];
     afp: { id: string; name: string }[];
+    ccf: { id: string; name: string }[];
+    jobs: { id: string; title: string }[];
   };
   tags: Tag[];
 }
@@ -49,7 +51,12 @@ export default function EmployeesList({ initialEmployees, catalogs, tags }: Empl
     return initialEmployees.filter((emp) => {
       const fullName = `${emp.first_name} ${emp.last_name}`.toLowerCase();
       const document = emp.document_number.toLowerCase();
-      return fullName.includes(lowerQuery) || document.includes(lowerQuery);
+      const empTags = emp.employee_tags?.map(t => {
+        const tagDetails = tags.find(globalTag => globalTag.id === t.tag_id);
+        return tagDetails?.name.toLowerCase() || "";
+      }).join(" ") || "";
+      
+      return fullName.includes(lowerQuery) || document.includes(lowerQuery) || empTags.includes(lowerQuery);
     });
   }, [initialEmployees, searchQuery]);
 

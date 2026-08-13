@@ -7,6 +7,7 @@ import { employeeSchema, type EmployeeFormValues, type Employee, documentTypes }
 import { saveEmployee } from "./actions";
 import { type Tag } from "../settings/tags/schema";
 import EmployeeTagsSelector from "./employee-tags-selector";
+import JobPositionAutocomplete from "./job-position-autocomplete";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,6 +21,8 @@ interface EmployeeDialogProps {
     eps: { id: string; name: string }[];
     arl: { id: string; name: string }[];
     afp: { id: string; name: string }[];
+    ccf: { id: string; name: string }[];
+    jobs: { id: string; title: string }[];
   };
   tags: Tag[];
 }
@@ -33,7 +36,7 @@ export default function EmployeeDialog({
 }: EmployeeDialogProps) {
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"personal" | "laboral" | "social" | "tags">("personal");
+  const [activeTab, setActiveTab] = useState<"personal" | "laboral" | "tags">("personal");
 
   const {
     register,
@@ -53,6 +56,7 @@ export default function EmployeeDialog({
       birth_date: "",
       gender: "",
       blood_type: "",
+      address: "",
       email: "",
       phone: "",
       emergency_contact_name: "",
@@ -65,10 +69,13 @@ export default function EmployeeDialog({
       eps_id: "",
       arl_id: "",
       afp_id: "",
+      ccf_id: "",
       eps_affiliation_date: "",
       arl_affiliation_date: "",
       afp_affiliation_date: "",
+      ccf_affiliation_date: "",
       tag_ids: [],
+      status: "Activo",
     },
   });
 
@@ -83,6 +90,7 @@ export default function EmployeeDialog({
         birth_date: employeeToEdit.birth_date || "",
         gender: employeeToEdit.gender || "",
         blood_type: employeeToEdit.blood_type || "",
+        address: employeeToEdit.address || "",
         email: employeeToEdit.email || "",
         phone: employeeToEdit.phone || "",
         emergency_contact_name: employeeToEdit.emergency_contact_name || "",
@@ -95,10 +103,13 @@ export default function EmployeeDialog({
         eps_id: employeeToEdit.employee_social_security?.eps_id || "",
         arl_id: employeeToEdit.employee_social_security?.arl_id || "",
         afp_id: employeeToEdit.employee_social_security?.afp_id || "",
+        ccf_id: employeeToEdit.employee_social_security?.ccf_id || "",
         eps_affiliation_date: employeeToEdit.employee_social_security?.eps_affiliation_date || "",
         arl_affiliation_date: employeeToEdit.employee_social_security?.arl_affiliation_date || "",
         afp_affiliation_date: employeeToEdit.employee_social_security?.afp_affiliation_date || "",
+        ccf_affiliation_date: employeeToEdit.employee_social_security?.ccf_affiliation_date || "",
         tag_ids: employeeToEdit.employee_tags?.map(t => t.tag_id) || [],
+        status: employeeToEdit.status || "Activo",
       });
       setActiveTab("personal");
     } else {
@@ -106,6 +117,17 @@ export default function EmployeeDialog({
       setActiveTab("personal");
     }
   }, [employeeToEdit, reset]);
+
+  // Lógica Automática: si pone fecha de retiro pasada o igual a hoy -> estado Desvinculado
+  const terminationDate = watch("termination_date");
+  useEffect(() => {
+    if (terminationDate) {
+      const today = new Date().toISOString().split('T')[0];
+      if (terminationDate <= today) {
+        setValue("status", "Desvinculado", { shouldValidate: true });
+      }
+    }
+  }, [terminationDate, setValue]);
 
   if (!isOpen) return null;
 
@@ -135,8 +157,7 @@ export default function EmployeeDialog({
   const tabs = [
     { id: "personal", label: "Personales", icon: User },
     { id: "laboral", label: "Laborales", icon: Briefcase },
-    { id: "social", label: "Seguridad Social", icon: HeartPulse },
-    { id: "tags", label: "Etiquetas", icon: Tags },
+    { id: "tags", label: "Estado & Etiquetas", icon: Tags },
   ];
 
   const renderTabContent = () => {
@@ -189,29 +210,42 @@ export default function EmployeeDialog({
                 <option value="Otro">Otro</option>
               </select>
             </div>
+
             <div className="space-y-2">
-              <Label htmlFor="blood_type">Tipo de Sangre (RH)</Label>
-              <select
-                id="blood_type"
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                {...register("blood_type")}
-              >
-                <option value="">Seleccionar...</option>
-                <option value="A+">A+</option>
-                <option value="B+">B+</option>
-                <option value="O+">O+</option>
-                <option value="AB+">AB+</option>
-                <option value="A-">A-</option>
-                <option value="B-">B-</option>
-                <option value="O-">O-</option>
-                <option value="AB-">AB-</option>
-              </select>
+              <Label htmlFor="address">Dirección</Label>
+              <Input id="address" {...register("address")} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">Correo Electrónico</Label>
+              <Input type="email" id="email" {...register("email")} />
+              {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Teléfono</Label>
+              <Input id="phone" {...register("phone")} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="emergency_contact_name">Contacto Emergencia (Nombre)</Label>
+              <Input id="emergency_contact_name" {...register("emergency_contact_name")} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="emergency_contact_phone">Contacto Emergencia (Teléfono)</Label>
+              <Input id="emergency_contact_phone" {...register("emergency_contact_phone")} />
             </div>
           </div>
         );
       case "laboral":
         return (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2 md:col-span-2">
+              <Label htmlFor="job_position_id">Cargo del Empleado</Label>
+              <JobPositionAutocomplete
+                jobs={catalogs.jobs || []}
+                value={watch("job_position_id")}
+                onChange={(id) => setValue("job_position_id", id, { shouldValidate: true })}
+                error={errors.job_position_id?.message}
+              />
+            </div>
             <div className="space-y-2">
               <Label htmlFor="hire_date">Fecha de Ingreso <span className="text-destructive">*</span></Label>
               <Input type="date" id="hire_date" {...register("hire_date")} />
@@ -248,28 +282,9 @@ export default function EmployeeDialog({
                 <option value="Integral">Integral</option>
               </select>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Correo Electrónico</Label>
-              <Input type="email" id="email" {...register("email")} />
-              {errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}
+            <div className="col-span-1 md:col-span-2 pt-4 border-t mt-2">
+              <h4 className="text-sm font-semibold mb-4 text-muted-foreground">Seguridad Social</h4>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="phone">Teléfono</Label>
-              <Input id="phone" {...register("phone")} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="emergency_contact_name">Contacto Emergencia (Nombre)</Label>
-              <Input id="emergency_contact_name" {...register("emergency_contact_name")} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="emergency_contact_phone">Contacto Emergencia (Teléfono)</Label>
-              <Input id="emergency_contact_phone" {...register("emergency_contact_phone")} />
-            </div>
-          </div>
-        );
-      case "social":
-        return (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="eps_id">EPS</Label>
               <select
@@ -287,7 +302,7 @@ export default function EmployeeDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="arl_id">ARL</Label>
+              <Label htmlFor="arl_id">Riesgos Laborales (ARL)</Label>
               <select
                 id="arl_id"
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -317,11 +332,42 @@ export default function EmployeeDialog({
               <Label htmlFor="afp_affiliation_date">Fecha Afiliación AFP</Label>
               <Input type="date" id="afp_affiliation_date" {...register("afp_affiliation_date")} />
             </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="ccf_id">Caja de Compensación (CCF)</Label>
+              <select
+                id="ccf_id"
+                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                {...register("ccf_id")}
+              >
+                <option value="">Ninguna / Seleccionar...</option>
+                {catalogs.ccf?.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="ccf_affiliation_date">Fecha Afiliación CCF</Label>
+              <Input type="date" id="ccf_affiliation_date" {...register("ccf_affiliation_date")} />
+            </div>
           </div>
         );
       case "tags":
         return (
-          <div className="space-y-4">
+          <div className="space-y-6">
+            <div className="space-y-2 border-b pb-6">
+              <Label htmlFor="status">Estado del Empleado</Label>
+              <select
+                id="status"
+                className="flex h-10 w-full max-w-sm rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                {...register("status")}
+              >
+                <option value="Activo">Activo</option>
+                <option value="Desvinculado">Desvinculado</option>
+                <option value="Suspendido">Suspendido</option>
+                <option value="Licencia">Licencia</option>
+                <option value="Incapacidad">Incapacidad</option>
+                <option value="Vacaciones">Vacaciones</option>
+              </select>
+            </div>
             <div>
               <Label>Etiquetas asignadas</Label>
               <p className="text-xs text-muted-foreground mb-3">

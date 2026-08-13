@@ -8,11 +8,12 @@ export const employeeSchema = z.object({
   // Personales
   first_name: z.string().min(2, "El nombre debe tener al menos 2 caracteres").max(100),
   last_name: z.string().min(2, "El apellido debe tener al menos 2 caracteres").max(100),
-  document_type: z.enum(documentTypes, { required_error: "Selecciona el tipo de documento" }),
+  document_type: z.enum(documentTypes, { message: "Selecciona el tipo de documento" }),
   document_number: z.string().min(5, "El documento es requerido").max(50),
   birth_date: z.string().optional().or(z.literal("")),
   gender: z.string().optional().or(z.literal("")),
   blood_type: z.string().optional().or(z.literal("")),
+  address: z.string().optional().or(z.literal("")),
   
   // Laborales
   email: z.string().email("Correo electrónico inválido").optional().or(z.literal("")),
@@ -29,12 +30,15 @@ export const employeeSchema = z.object({
   eps_id: z.string().uuid().optional().or(z.literal("")),
   arl_id: z.string().uuid().optional().or(z.literal("")),
   afp_id: z.string().uuid().optional().or(z.literal("")),
+  ccf_id: z.string().uuid().optional().or(z.literal("")),
   eps_affiliation_date: z.string().optional().or(z.literal("")),
   arl_affiliation_date: z.string().optional().or(z.literal("")),
   afp_affiliation_date: z.string().optional().or(z.literal("")),
+  ccf_affiliation_date: z.string().optional().or(z.literal("")),
   
-  // Etiquetas
-  tag_ids: z.array(z.string().uuid()).optional().default([]),
+  // Etiquetas y Estado
+  tag_ids: z.array(z.string().uuid()),
+  status: z.string().optional().or(z.literal("")),
 });
 
 export type EmployeeFormValues = z.infer<typeof employeeSchema>;
@@ -49,6 +53,7 @@ export type Employee = {
   birth_date?: string | null;
   gender?: string | null;
   blood_type?: string | null;
+  address?: string | null;
   
   email?: string | null;
   phone?: string | null;
@@ -65,9 +70,11 @@ export type Employee = {
     eps_id?: string | null;
     arl_id?: string | null;
     afp_id?: string | null;
+    ccf_id?: string | null;
     eps_affiliation_date?: string | null;
     arl_affiliation_date?: string | null;
     afp_affiliation_date?: string | null;
+    ccf_affiliation_date?: string | null;
   } | null;
   
   employee_tags?: { tag_id: string; tags?: { id: string; name: string; color: string } }[];

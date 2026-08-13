@@ -228,9 +228,13 @@ Tablas
 
 calendar_events
 
-event_recurrences
+calendar_event_employees
 
-event_attendance
+calendar_event_tags
+
+calendar_event_attendance
+
+event_recurrences
 
 event_notes
 

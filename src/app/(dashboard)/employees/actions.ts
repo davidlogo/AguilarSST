@@ -123,6 +123,7 @@ export async function saveEmployee(
     birth_date: cleanId(data.birth_date),
     gender: cleanId(data.gender),
     blood_type: cleanId(data.blood_type),
+    address: cleanId(data.address),
     email: cleanId(data.email),
     phone: cleanId(data.phone),
     emergency_contact_name: cleanId(data.emergency_contact_name),
@@ -133,6 +134,16 @@ export async function saveEmployee(
     contract_type: cleanId(data.contract_type),
     job_position_id: cleanId(data.job_position_id),
   };
+
+  // Lógica de Estado Automático
+  const today = new Date().toISOString().split('T')[0];
+  if (employeePayload.termination_date && employeePayload.termination_date <= today) {
+    (employeePayload as any).status = "Desvinculado";
+  } else if (data.status) {
+    (employeePayload as any).status = data.status;
+  } else {
+    (employeePayload as any).status = "Activo";
+  }
 
   let employeeId = data.id;
 
@@ -161,9 +172,11 @@ export async function saveEmployee(
     eps_id: cleanId(data.eps_id),
     arl_id: cleanId(data.arl_id),
     afp_id: cleanId(data.afp_id),
+    ccf_id: cleanId(data.ccf_id),
     eps_affiliation_date: cleanId(data.eps_affiliation_date),
     arl_affiliation_date: cleanId(data.arl_affiliation_date),
     afp_affiliation_date: cleanId(data.afp_affiliation_date),
+    ccf_affiliation_date: cleanId(data.ccf_affiliation_date),
   };
 
   const { data: existingSS } = await supabase
@@ -233,15 +246,39 @@ export async function deleteEmployee(id: string): Promise<{ success: boolean; me
 // 4. OBTENER CATÁLOGOS GLOBALES
 export async function getCatalogs() {
   const supabase = await createClient();
-  const [epsRes, arlRes, afpRes] = await Promise.all([
+  const { data: { user } } = await supabase.auth.getUser();
+
+  let companyId: string | null = null;
+  if (user) {
+    const { data: userData } = await supabase
+      .from("users")
+      .select("company_id")
+      .eq("id", user.id)
+      .single();
+    companyId = userData?.company_id || null;
+  }
+
+  const [epsRes, arlRes, afpRes, ccfRes, jobsRes] = await Promise.all([
     supabase.from("eps_entities").select("id, name").eq("status", "active"),
     supabase.from("arl_entities").select("id, name").eq("status", "active"),
-    supabase.from("afp_entities").select("id, name").eq("status", "active")
+    supabase.from("afp_entities").select("id, name").eq("status", "active"),
+    supabase.from("ccf_entities").select("id, name").eq("status", "active"),
+    companyId
+      ? supabase
+          .from("job_positions")
+          .select("id, title")
+          .eq("company_id", companyId)
+          .neq("status", "deleted")
+          .order("title", { ascending: true })
+      : Promise.resolve({ data: [] }),
   ]);
 
   return {
     eps: epsRes.data || [],
     arl: arlRes.data || [],
-    afp: afpRes.data || []
+    afp: afpRes.data || [],
+    ccf: ccfRes.data || [],
+    jobs: (jobsRes.data || []) as { id: string; title: string }[],
   };
 }
+
